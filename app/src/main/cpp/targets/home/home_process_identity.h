@@ -2,9 +2,18 @@
 #pragma once
 #include <atomic>
 #include <cstdint>
+#include <cstdlib>
 #include <string_view>
 
 namespace home_layout {
+// Match DeviceHelper.System's numeric version code. An unknown property
+// alone cannot rule out a supported launcher during early specialization.
+inline bool legacy_launcher_os(const char* code) {
+    char* end = nullptr;
+    const float version = std::strtof(code, &end);
+    return end != code && *end == '\0' && version > 0 && version < 4;
+}
+
 // Native scalars only. PID scopes inherited state after fork, and setprogname
 // invalidates the same atomic publication before/after a rename. A stale name
 // read cannot republish across that invalidation. Without a working rename

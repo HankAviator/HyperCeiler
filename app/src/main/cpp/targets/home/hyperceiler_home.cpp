@@ -530,6 +530,14 @@ Java_com_sevtinge_hyperceiler_libhook_rules_home_other_NativeHomeHooksOS4_native
 extern "C" [[gnu::visibility("default")]] [[gnu::used]]
 NativeOnModuleLoaded native_init(const NativeApiEntries *entries) {
     if (entries == nullptr || entries->hook_func == nullptr) return nullptr;
+#ifndef HYPERCEILER_HYOS_BACKEND
+    // Direct native injection can precede XposedInitEntry's OS4 check. On
+    // legacy launchers neither the target images nor the WMS state endpoint
+    // will arrive. Decline before publishing hooks or starting any workers.
+    char version[PROP_VALUE_MAX]{};
+    __system_property_get("ro.mi.os.version.code", version);
+    if (home_layout::legacy_launcher_os(version)) return nullptr;
+#endif
     const auto safety = nhk::home_safe_mode::decision();
     if (safety.blocked) {
         nhk::native_log::writef(nhk::native_log::Level::warn, kLogTag,
